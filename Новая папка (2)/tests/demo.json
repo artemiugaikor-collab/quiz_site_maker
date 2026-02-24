@@ -1,0 +1,42 @@
+{
+  "title": "Демо-тест (с сервера)",
+  "shuffleQuestions": false,
+  "shuffleOptions": false,
+  "passScore": 2,
+  "questions": [
+    {
+      "text": "2 + 2 = ?",
+      "options": [
+        {
+          "text": "3",
+          "score": 0
+        },
+        {
+          "text": "4",
+          "score": 1
+        },
+        {
+          "text": "5",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "HTTP статус 'Не найдено' это…",
+      "options": [
+        {
+          "text": "404",
+          "score": 1
+        },
+        {
+          "text": "200",
+          "score": 0
+        },
+        {
+          "text": "500",
+          "score": 0
+        }
+      ]
+    }
+  ]
+}

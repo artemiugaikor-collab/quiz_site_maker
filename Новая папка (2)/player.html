@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Плеер тестов</title>
+  <style>
+    body{font-family:system-ui;margin:0;background:#f6f7fb;color:#111}
+    .wrap{max-width:760px;margin:0 auto;padding:18px}
+    .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 8px 22px rgba(0,0,0,.06)}
+    h1{font-size:20px;margin:0 0 10px}
+    .muted{color:#555;font-size:13px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .btn{border:0;border-radius:12px;padding:10px 12px;background:#2f6fff;color:#fff;cursor:pointer;font-weight:700}
+    .btn.secondary{background:#e9ecf5;color:#111}
+    .btn.danger{background:#ff3b3b}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .hr{height:1px;background:#eef0f6;margin:14px 0}
+    .qtop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+    .badge{font-size:12px;background:#eef3ff;padding:4px 8px;border-radius:999px;color:#2146a7}
+    .answers{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    label.answer{display:flex;gap:10px;align-items:flex-start;border:1px solid #e6e8f2;border-radius:12px;padding:10px 12px;cursor:pointer;user-select:none}
+    label.answer:hover{border-color:#cdd6ff;background:#f7f9ff}
+    input[type="radio"]{margin-top:3px;transform:scale(1.15)}
+    .footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+    .hidden{display:none}
+    select{padding:10px 12px;border-radius:12px;border:1px solid #e6e8f2;background:#fff}
+    a{color:inherit}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h1 style="margin:0">Плеер тестов ✅</h1>
+        <a href="index.html" class="btn secondary" style="text-decoration:none">← Test Maker</a>
+      </div>
+      <p class="muted">Тесты берутся из <span class="mono">manifest.json</span> и файлов <span class="mono">/tests/*.json</span>.</p>
+
+      <div class="hr"></div>
+
+      <div id="screenPick">
+        <div class="row">
+          <select id="testSelect" disabled><option>Загрузка…</option></select>
+          <button class="btn" id="btnStart" disabled>Начать</button>
+          <button class="btn secondary" id="btnReload">Обновить</button>
+        </div>
+        <p class="muted" id="pickStatus">Загружаю список…</p>
+      </div>
+
+      <div id="screenTest" class="hidden">
+        <div class="qtop">
+          <div>
+            <div class="muted" id="testTitle"></div>
+            <div class="badge" id="progressBadge">Вопрос 1/1</div>
+          </div>
+          <div class="muted">Баллы: <span class="mono" id="scoreNow">0</span></div>
+        </div>
+        <div class="hr"></div>
+        <div id="questionText" style="font-size:16px;font-weight:800;"></div>
+        <div class="answers" id="answers"></div>
+        <div class="footer">
+          <button class="btn secondary" id="btnBack" disabled>Назад</button>
+          <div class="row">
+            <button class="btn danger" id="btnQuit">Выйти</button>
+            <button class="btn" id="btnNext" disabled>Далее</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screenResult" class="hidden">
+        <div class="qtop">
+          <div>
+            <div class="muted" id="resultTitle"></div>
+            <div class="badge">Результат</div>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <p style="font-size:16px;">
+          Баллы: <span class="mono" id="finalScore">0</span> / <span class="mono" id="maxScore">0</span>
+        </p>
+        <p id="passText" class="muted"></p>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn" id="btnAgain">Пройти ещё раз</button>
+          <button class="btn secondary" id="btnToList">К списку</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+(() => {
+  let manifest=null, testData=null, questions=[], idx=0, answersScore=[];
+
+  const $ = (id)=>document.getElementById(id);
+  const screenPick=$("screenPick"), screenTest=$("screenTest"), screenResult=$("screenResult");
+  const testSelect=$("testSelect"), btnStart=$("btnStart"), btnReload=$("btnReload"), pickStatus=$("pickStatus");
+  const testTitle=$("testTitle"), progressBadge=$("progressBadge"), scoreNow=$("scoreNow"), questionText=$("questionText"), answersEl=$("answers");
+  const btnBack=$("btnBack"), btnNext=$("btnNext"), btnQuit=$("btnQuit");
+  const resultTitle=$("resultTitle"), finalScore=$("finalScore"), maxScore=$("maxScore"), passText=$("passText"), btnAgain=$("btnAgain"), btnToList=$("btnToList");
+
+  const show=(w)=>{ screenPick.classList.add("hidden"); screenTest.classList.add("hidden"); screenResult.classList.add("hidden"); w.classList.remove("hidden"); };
+  const deepCopy=(o)=>JSON.parse(JSON.stringify(o));
+  const shuffle=(arr)=>{ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; };
+
+  const validateTest=(d)=>{
+    if(!d||typeof d!=="object") throw new Error("JSON должен быть объектом");
+    if(!Array.isArray(d.questions)||d.questions.length===0) throw new Error("questions пустой");
+    d.questions.forEach((q,qi)=>{
+      if(typeof q.text!=="string"||!q.text.trim()) throw new Error(`Вопрос #${qi+1}: нет text`);
+      if(!Array.isArray(q.options)||q.options.length<2) throw new Error(`Вопрос #${qi+1}: мало вариантов`);
+      q.options.forEach((o,oi)=>{
+        if(typeof o.text!=="string"||!o.text.trim()) throw new Error(`Вопрос #${qi+1} вариант #${oi+1}: нет text`);
+        if(typeof o.score!=="number") throw new Error(`Вопрос #${qi+1} вариант #${oi+1}: score не число`);
+      });
+    });
+  };
+
+  const prepareQuestions=(d)=>{
+    const c=deepCopy(d);
+    let qs=c.questions;
+    if(c.shuffleQuestions) qs=shuffle(qs);
+    if(c.shuffleOptions) qs=qs.map(q=>({ ...q, options: shuffle(q.options) }));
+    return qs;
+  };
+
+  const computeScore=()=>answersScore.reduce((s,v)=>s+(typeof v==="number"?v:0),0);
+  const computeMaxScore=()=>questions.reduce((sum,q)=>sum+Math.max(...q.options.map(o=>o.score)),0);
+
+  const renderQuestion=()=>{
+    const q=questions[idx];
+    testTitle.textContent=testData?.title||"Тест";
+    progressBadge.textContent=`Вопрос ${idx+1}/${questions.length}`;
+    scoreNow.textContent=computeScore();
+    questionText.textContent=q.text;
+    answersEl.innerHTML="";
+    const picked=answersScore[idx];
+
+    q.options.forEach((op,oi)=>{
+      const id=`q${idx}_o${oi}`;
+      const label=document.createElement("label");
+      label.className="answer";
+      label.htmlFor=id;
+      const input=document.createElement("input");
+      input.type="radio"; input.name=`q${idx}`; input.id=id;
+      input.checked=(picked===op.score);
+      input.addEventListener("change",()=>{ answersScore[idx]=op.score; btnNext.disabled=false; scoreNow.textContent=computeScore(); });
+      const text=document.createElement("div"); text.textContent=op.text;
+      label.appendChild(input); label.appendChild(text);
+      answersEl.appendChild(label);
+    });
+
+    btnBack.disabled = idx===0;
+    btnNext.textContent = (idx===questions.length-1) ? "Завершить" : "Далее";
+    btnNext.disabled = (answersScore[idx]==null);
+  };
+
+  const renderResult=()=>{
+    const total=computeScore(), max=computeMaxScore();
+    finalScore.textContent=total; maxScore.textContent=max;
+    resultTitle.textContent=testData?.title||"Тест";
+    const pass = (typeof testData?.passScore==="number") ? testData.passScore : null;
+    if(pass!=null){
+      passText.textContent = total>=pass ? `Зачёт ✅ (порог ${pass})` : `Не зачёт 😅 (порог ${pass})`;
+    } else passText.textContent="Готово ✅";
+  };
+
+  const loadManifest=async ()=>{
+    pickStatus.textContent="Загружаю manifest.json…";
+    testSelect.disabled=true; btnStart.disabled=true;
+    testSelect.innerHTML="<option>Загрузка…</option>";
+    const res=await fetch("manifest.json",{cache:"no-store"});
+    if(!res.ok) throw new Error(`manifest.json HTTP ${res.status}`);
+    const data=await res.json();
+    if(!data?.tests?.length) throw new Error("manifest.json: tests пустой");
+    manifest=data;
+    testSelect.innerHTML="";
+    data.tests.forEach((t,i)=>{
+      const opt=document.createElement("option");
+      opt.value=i; opt.textContent=t.name||t.id||`Тест ${i+1}`;
+      testSelect.appendChild(opt);
+    });
+    testSelect.disabled=false; btnStart.disabled=false;
+    pickStatus.textContent=`Готово: ${data.tests.length} тест(ов) в списке.`;
+  };
+
+  const loadSelectedTest=async ()=>{
+    const i=Number(testSelect.value);
+    const meta=manifest.tests[i];
+    const res=await fetch(meta.file,{cache:"no-store"});
+    if(!res.ok) throw new Error(`${meta.file} HTTP ${res.status}`);
+    const data=await res.json();
+    validateTest(data);
+    testData=data;
+  };
+
+  const startTest=async ()=>{
+    try{
+      await loadSelectedTest();
+      questions=prepareQuestions(testData);
+      idx=0; answersScore=Array(questions.length).fill(null);
+      show(screenTest); renderQuestion();
+    }catch(e){
+      alert("Ошибка: "+(e?.message||e));
+      show(screenPick);
+    }
+  };
+
+  const quit=()=>{ testData=null; questions=[]; idx=0; answersScore=[]; show(screenPick); };
+
+  btnReload.addEventListener("click",()=>loadManifest().catch(e=>alert("Ошибка списка: "+(e?.message||e))));
+  btnStart.addEventListener("click",startTest);
+  btnBack.addEventListener("click",()=>{ if(idx===0) return; idx--; renderQuestion(); });
+  btnNext.addEventListener("click",()=>{
+    if(answersScore[idx]==null) return;
+    if(idx===questions.length-1){ show(screenResult); renderResult(); return; }
+    idx++; renderQuestion();
+  });
+  btnQuit.addEventListener("click",()=>{ if(confirm("Выйти к списку тестов?")) quit(); });
+  btnAgain.addEventListener("click",startTest);
+  btnToList.addEventListener("click",quit);
+
+  show(screenPick);
+  loadManifest().catch(e=>{
+    pickStatus.textContent="Не получилось загрузить manifest.json. Запусти через сервер (Live Server / Pages).";
+    alert("Ошибка: "+(e?.message||e));
+  });
+})();
+</script>
+</body>
+</html>

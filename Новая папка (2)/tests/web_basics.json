@@ -1,0 +1,218 @@
+{
+  "title": "Веб-разработка — База (PRO)",
+  "shuffleQuestions": true,
+  "shuffleOptions": true,
+  "passScore": 8,
+  "questions": [
+    {
+      "text": "Какой тег используется для создания ссылки?",
+      "options": [
+        {
+          "text": "<a>",
+          "score": 1
+        },
+        {
+          "text": "<link>",
+          "score": 0
+        },
+        {
+          "text": "<href>",
+          "score": 0
+        },
+        {
+          "text": "<nav>",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Какой метод используется для получения данных с сервера?",
+      "options": [
+        {
+          "text": "GET",
+          "score": 1
+        },
+        {
+          "text": "SEND",
+          "score": 0
+        },
+        {
+          "text": "FETCHDATA",
+          "score": 0
+        },
+        {
+          "text": "PUSH",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Что делает CSS свойство display: flex?",
+      "options": [
+        {
+          "text": "Включает flex-контейнер",
+          "score": 1
+        },
+        {
+          "text": "Скрывает элемент",
+          "score": 0
+        },
+        {
+          "text": "Удаляет margin",
+          "score": 0
+        },
+        {
+          "text": "Делает элемент кликабельным",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Что такое DOM?",
+      "options": [
+        {
+          "text": "Модель документа в браузере",
+          "score": 1
+        },
+        {
+          "text": "Серверная база данных",
+          "score": 0
+        },
+        {
+          "text": "CSS-фреймворк",
+          "score": 0
+        },
+        {
+          "text": "Язык программирования",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Как подключить внешний JS-файл?",
+      "options": [
+        {
+          "text": "<script src=\"file.js\"></script>",
+          "score": 1
+        },
+        {
+          "text": "<js file=\"file.js\">",
+          "score": 0
+        },
+        {
+          "text": "<script href=\"file.js\">",
+          "score": 0
+        },
+        {
+          "text": "<link rel=\"js\">",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Что делает localStorage?",
+      "options": [
+        {
+          "text": "Сохраняет данные в браузере",
+          "score": 1
+        },
+        {
+          "text": "Хранит данные на сервере",
+          "score": 0
+        },
+        {
+          "text": "Удаляет cookies",
+          "score": 0
+        },
+        {
+          "text": "Ускоряет интернет",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Как объявить переменную в JavaScript?",
+      "options": [
+        {
+          "text": "let x = 5;",
+          "score": 1
+        },
+        {
+          "text": "variable x = 5;",
+          "score": 0
+        },
+        {
+          "text": "int x = 5;",
+          "score": 0
+        },
+        {
+          "text": "define x = 5;",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Какой статус HTTP означает 'Не найдено'?",
+      "options": [
+        {
+          "text": "404",
+          "score": 1
+        },
+        {
+          "text": "200",
+          "score": 0
+        },
+        {
+          "text": "500",
+          "score": 0
+        },
+        {
+          "text": "302",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Что делает addEventListener?",
+      "options": [
+        {
+          "text": "Отслеживает события",
+          "score": 1
+        },
+        {
+          "text": "Удаляет элементы",
+          "score": 0
+        },
+        {
+          "text": "Создаёт сервер",
+          "score": 0
+        },
+        {
+          "text": "Сжимает код",
+          "score": 0
+        }
+      ]
+    },
+    {
+      "text": "Что такое API?",
+      "options": [
+        {
+          "text": "Интерфейс взаимодействия программ",
+          "score": 1
+        },
+        {
+          "text": "HTML-тег",
+          "score": 0
+        },
+        {
+          "text": "CSS-свойство",
+          "score": 0
+        },
+        {
+          "text": "Видеоформат",
+          "score": 0
+        }
+      ]
+    }
+  ]
+}
