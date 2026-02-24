@@ -1,0 +1,191 @@
+{
+  "title": "Kids Games",
+  "games": [
+    {
+      "id": "odd",
+      "name": "Лишнее",
+      "icon": "assets/kids/apple.svg",
+      "rounds": [
+        {
+          "type": "odd",
+          "items": [
+            "assets/kids/apple.svg",
+            "assets/kids/banana.svg",
+            "assets/kids/grapes.svg",
+            "assets/kids/car.svg"
+          ],
+          "correct": 3
+        },
+        {
+          "type": "odd",
+          "items": [
+            "assets/kids/dog.svg",
+            "assets/kids/cat.svg",
+            "assets/kids/rabbit.svg",
+            "assets/kids/cookie.svg"
+          ],
+          "correct": 3
+        },
+        {
+          "type": "odd",
+          "items": [
+            "assets/kids/car.svg",
+            "assets/kids/bus.svg",
+            "assets/kids/taxi.svg",
+            "assets/kids/strawberry.svg"
+          ],
+          "correct": 3
+        },
+        {
+          "type": "odd",
+          "items": [
+            "assets/kids/soccer.svg",
+            "assets/kids/basketball.svg",
+            "assets/kids/football.svg",
+            "assets/kids/fish.svg"
+          ],
+          "correct": 3
+        },
+        {
+          "type": "odd",
+          "items": [
+            "assets/kids/teddy.svg",
+            "assets/kids/yo_yo.svg",
+            "assets/kids/kite.svg",
+            "assets/kids/broccoli.svg"
+          ],
+          "correct": 3
+        }
+      ]
+    },
+    {
+      "id": "same",
+      "name": "Одинаковое",
+      "icon": "assets/kids/dog.svg",
+      "rounds": [
+        {
+          "type": "same",
+          "sample": "assets/kids/dog.svg",
+          "items": [
+            "assets/kids/cat.svg",
+            "assets/kids/dog.svg",
+            "assets/kids/rabbit.svg",
+            "assets/kids/hamster.svg"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "same",
+          "sample": "assets/kids/banana.svg",
+          "items": [
+            "assets/kids/apple.svg",
+            "assets/kids/grapes.svg",
+            "assets/kids/banana.svg",
+            "assets/kids/strawberry.svg"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "same",
+          "sample": "assets/kids/car.svg",
+          "items": [
+            "assets/kids/car.svg",
+            "assets/kids/bus.svg",
+            "assets/kids/taxi.svg",
+            "assets/kids/football.svg"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "same",
+          "sample": "assets/kids/star.svg",
+          "items": [
+            "assets/kids/moon.svg",
+            "assets/kids/sun.svg",
+            "assets/kids/star.svg",
+            "assets/kids/cloud.svg"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "same",
+          "sample": "assets/kids/heart.svg",
+          "items": [
+            "assets/kids/blue_heart.svg",
+            "assets/kids/green_heart.svg",
+            "assets/kids/yellow_heart.svg",
+            "assets/kids/heart.svg"
+          ],
+          "correct": 3
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "name": "Счёт",
+      "icon": "assets/kids/three.svg",
+      "rounds": [
+        {
+          "type": "count",
+          "emoji": "assets/kids/fish.svg",
+          "count": 1,
+          "options": [
+            "assets/kids/one.svg",
+            "assets/kids/two.svg",
+            "assets/kids/three.svg",
+            "assets/kids/four.svg"
+          ],
+          "correct": 0
+        },
+        {
+          "type": "count",
+          "emoji": "assets/kids/apple.svg",
+          "count": 2,
+          "options": [
+            "assets/kids/one.svg",
+            "assets/kids/two.svg",
+            "assets/kids/three.svg",
+            "assets/kids/four.svg"
+          ],
+          "correct": 1
+        },
+        {
+          "type": "count",
+          "emoji": "assets/kids/car.svg",
+          "count": 3,
+          "options": [
+            "assets/kids/one.svg",
+            "assets/kids/two.svg",
+            "assets/kids/three.svg",
+            "assets/kids/four.svg"
+          ],
+          "correct": 2
+        },
+        {
+          "type": "count",
+          "emoji": "assets/kids/star.svg",
+          "count": 4,
+          "options": [
+            "assets/kids/one.svg",
+            "assets/kids/two.svg",
+            "assets/kids/three.svg",
+            "assets/kids/four.svg"
+          ],
+          "correct": 3
+        },
+        {
+          "type": "count",
+          "emoji": "assets/kids/dog.svg",
+          "count": 2,
+          "options": [
+            "assets/kids/one.svg",
+            "assets/kids/two.svg",
+            "assets/kids/three.svg",
+            "assets/kids/four.svg"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ]
+}

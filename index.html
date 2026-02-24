@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quiz: Maker + Player + Kids</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#f6f7fb;color:#111}
+  .wrap{max-width:1040px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(0,0,0,.06);margin-bottom:12px}
+  h1{margin:0 0 6px;font-size:20px}
+  .muted{color:#555;font-size:13px;line-height:1.35}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .tab{border:1px solid #e6e8f2;border-radius:999px;padding:8px 12px;background:#fff;cursor:pointer;font-weight:900}
+  .tab.active{background:#eef3ff;border-color:#cdd6ff;color:#2146a7}
+  .btn{border:0;border-radius:12px;padding:10px 12px;background:#2f6fff;color:#fff;cursor:pointer;font-weight:900}
+  .btn.secondary{background:#e9ecf5;color:#111}
+  .btn.danger{background:#ff3b3b}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  label{font-size:13px;color:#333;font-weight:800;display:block;margin-top:10px}
+  input,textarea,select,button{font:inherit}
+  input[type="text"],input[type="number"],textarea,select{
+    width:100%;padding:10px 12px;border-radius:12px;border:1px solid #e6e8f2;background:#fff;box-sizing:border-box
+  }
+  textarea{min-height:72px;resize:vertical}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:900px){ .grid{grid-template-columns: 1.05fr .95fr;} }
+  .q{border:1px solid #eef0f6;border-radius:14px;padding:12px;margin-top:12px}
+  .opt{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .opt input[type="radio"]{transform:scale(1.15)}
+  .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 10px;border-radius:999px;background:#f6f7fb;border:1px solid #eef0f6}
+  pre{white-space:pre-wrap;background:#f6f7fb;border:1px solid #eef0f6;border-radius:12px;padding:10px;overflow:auto}
+  .tiny{font-size:12px;color:#666}
+  .hidden{display:none}
+
+  /* Player */
+  .hr{height:1px;background:#eef0f6;margin:14px 0}
+  .qtop{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+  .badge{font-size:12px;background:#eef3ff;padding:4px 8px;border-radius:999px;color:#2146a7}
+  .answers{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  label.answer{display:flex;gap:10px;align-items:flex-start;border:1px solid #e6e8f2;border-radius:12px;padding:10px 12px;cursor:pointer;user-select:none}
+  label.answer:hover{border-color:#cdd6ff;background:#f7f9ff}
+  input[type="radio"].pick{margin-top:3px;transform:scale(1.15)}
+  .footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+  /* Kids (images, minimal text) */
+  .kidsGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:700px){ .kidsGrid{grid-template-columns:1fr 1fr 1fr;} }
+  .tile{border:1px solid #eef0f6;border-radius:18px;padding:14px;cursor:pointer;background:#fff;box-shadow:0 6px 16px rgba(0,0,0,.05);display:flex;gap:12px;align-items:center}
+  .tile:active{transform:scale(.99)}
+  .tile img{width:60px;height:60px}
+  .tileTitle{font-weight:950}
+  .kidStage{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .kidBtn{
+    width:min(150px,44vw);height:min(150px,44vw);
+    border-radius:24px;border:2px solid #eef0f6;background:#fff;
+    display:flex;justify-content:center;align-items:center;
+    cursor:pointer;user-select:none;
+    box-shadow:0 10px 18px rgba(0,0,0,.06);
+  }
+  .kidBtn img{width:92px;height:92px}
+  .kidBtn:active{transform:scale(.98)}
+  .kidBtn.good{border-color:#6bda8f}
+  .kidBtn.bad{border-color:#ff7c7c}
+  .kidTop{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .kidScore{font-weight:900}
+  .kidPromptBox{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:10px}
+  .kidPromptBox img{width:64px;height:64px}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{
+    position:absolute;top:-10px;left:50%;
+    width:10px;height:14px;border-radius:3px;
+    animation: fall 900ms linear forwards;
+    opacity:.95;
+  }
+  @keyframes fall{
+    to{ transform: translate(var(--dx), 110vh) rotate(540deg); opacity:0.1; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h1>🛠️ Maker + ✅ Player + 🧸</h1>
+        <div class="muted">Готовый сайт. 🧸 — игры с картинками (SVG), минимум текста.</div>
+      </div>
+      <span class="pill muted">📱</span>
+    </div>
+
+    <div style="height:10px"></div>
+    <div class="tabs">
+      <button class="tab active" id="tabMaker">Конструктор</button>
+      <button class="tab" id="tabPlayer">Прохождение</button>
+      <button class="tab" id="tabKids">🧸</button>
+    </div>
+    <div class="tiny muted" style="margin-top:8px">
+      ⭐ и 🧸 сохраняются в браузере. Для 🌐 (manifest.json) запускай через сервер: Live Server / GitHub Pages / python -m http.server
+    </div>
+  </div>
+
+  <!-- MAKER -->
+  <div id="maker">
+    <div class="grid">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <b>Настройки</b>
+          <span class="pill muted"><span id="qCount">0</span></span>
+        </div>
+
+        <label>Название</label>
+        <input id="title" type="text" placeholder="Например: Математика">
+
+        <div class="row">
+          <div style="flex:1;min-width:220px">
+            <label>Порог</label>
+            <input id="passScore" type="number" value="5" min="0">
+          </div>
+          <div style="flex:1;min-width:220px">
+            <label>Файл</label>
+            <input id="fileName" type="text" value="my_test.json">
+            <div class="tiny">латиница/цифры/_ 🙂</div>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="addQ">➕</button>
+          <button class="btn secondary" id="saveDraft">💾</button>
+          <button class="btn secondary" id="loadDraft">📥</button>
+          <button class="btn danger" id="clearAll">🗑</button>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="saveToMyTests">⭐</button>
+          <button class="btn secondary" id="downloadJson">⬇️</button>
+          <button class="btn secondary" id="copyManifest">📋</button>
+          <button class="btn secondary" id="copyJson">📋</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+          <button class="btn secondary" id="importBtn">📂</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <b>manifest</b>
+        <pre id="manifestLine"></pre>
+
+        <div class="hr"></div>
+
+        <b>⭐</b>
+        <div class="row">
+          <select id="myTestsSelect"></select>
+          <button class="btn secondary" id="playMy">▶️</button>
+          <button class="btn danger" id="delMy">🗑</button>
+        </div>
+        <p class="tiny muted" id="myCount"></p>
+
+        <div class="hr"></div>
+
+        <b>🌐</b>
+        <div class="row">
+          <select id="serverSelect" disabled><option>…</option></select>
+          <button class="btn secondary" id="reloadServer">⟳</button>
+        </div>
+        <p class="tiny muted" id="serverStatus"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <b>Вопросы</b>
+      <div id="questions"></div>
+    </div>
+  </div>
+
+  <!-- PLAYER -->
+  <div id="player" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div>
+          <b>Выбор</b>
+          <div class="muted">⭐ / 🌐</div>
+        </div>
+        <button class="btn secondary" id="backToMaker">←</button>
+      </div>
+
+      <div class="hr"></div>
+
+      <div id="screenPick">
+        <div class="row">
+          <select id="playSelect"></select>
+          <button class="btn" id="btnStart">▶️</button>
+        </div>
+        <p class="muted" id="pickStatus"></p>
+      </div>
+
+      <div id="screenTest" class="hidden">
+        <div class="qtop">
+          <div>
+            <div class="muted" id="playTitle"></div>
+            <div class="badge" id="progressBadge">1/1</div>
+          </div>
+          <div class="muted">🎯 <span class="mono" id="scoreNow">0</span></div>
+        </div>
+        <div class="hr"></div>
+        <div id="questionText" style="font-size:16px;font-weight:950;"></div>
+        <div class="answers" id="answers"></div>
+        <div class="footer">
+          <button class="btn secondary" id="btnBack" disabled>←</button>
+          <div class="row">
+            <button class="btn danger" id="btnQuit">⏹</button>
+            <button class="btn" id="btnNext" disabled>→</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="screenResult" class="hidden">
+        <div class="qtop">
+          <div>
+            <div class="muted" id="resultTitle"></div>
+            <div class="badge">✅</div>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <p style="font-size:16px;">🎯 <span class="mono" id="finalScore">0</span> / <span class="mono" id="maxScore">0</span></p>
+        <p id="passText" class="muted"></p>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn" id="btnAgain">🔁</button>
+          <button class="btn secondary" id="btnToPick">📋</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KIDS -->
+  <div id="kids" class="hidden">
+    <div class="card">
+      <div class="kidTop">
+        <div class="row" style="gap:10px">
+          <b style="font-size:16px;">🧸</b>
+          <span class="pill muted" id="kidsStatus">…</span>
+        </div>
+        <button class="btn secondary" id="kidsHome">🏠</button>
+      </div>
+
+      <div id="kidsMenu" style="margin-top:12px;">
+        <div class="kidsGrid" id="kidsTiles"></div>
+      </div>
+
+      <div id="kidsPlay" class="hidden" style="margin-top:12px;">
+        <div class="kidTop">
+          <button class="btn secondary" id="kidsBack">←</button>
+          <div class="kidScore">⭐ <span id="kidsStars">0</span></div>
+          <button class="btn secondary" id="kidsRestart">🔁</button>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row" style="justify-content:space-between">
+          <div class="pill muted" id="kidsModeBadge">…</div>
+          <div class="pill muted" id="kidsProgress">1/10</div>
+        </div>
+
+        <div class="kidPromptBox">
+          <span class="pill muted">👇</span>
+          <img id="kidsPromptImg" alt="prompt" src="assets/kids/teddy.svg">
+        </div>
+
+        <div class="kidStage" id="kidsBoard"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+/* helpers */
+const $ = (id)=>document.getElementById(id);
+const LS_KEY="my_tests_v1";
+const uid=()=> (crypto?.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()));
+const deepCopy=(o)=>JSON.parse(JSON.stringify(o));
+const shuffle=(arr)=>{ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; };
+function loadMyTests(){ try{return JSON.parse(localStorage.getItem(LS_KEY)||"[]");}catch{return[];} }
+function saveMyTests(arr){ localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+function safeFileName(name){ name=(name||"").trim()||"my_test.json"; name=name.replace(/[^a-zA-Z0-9._-]/g,"_"); if(!name.toLowerCase().endsWith(".json")) name+=".json"; return name; }
+function escapeHtml(s){ return (s||"").replace(/[&<>]/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;" }[m])); }
+function escapeAttr(s){ return (s||"").replace(/["&<>]/g, m=>({ "\"":"&quot;","&":"&amp;","<":"&lt;",">":"&gt;" }[m])); }
+async function copyText(txt){ try{ await navigator.clipboard.writeText(txt); alert("✅"); }catch{ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); alert("✅"); } }
+
+/* tabs */
+function showTab(which){
+  $("tabMaker").classList.toggle("active", which==="maker");
+  $("tabPlayer").classList.toggle("active", which==="player");
+  $("tabKids").classList.toggle("active", which==="kids");
+  $("maker").classList.toggle("hidden", which!=="maker");
+  $("player").classList.toggle("hidden", which!=="player");
+  $("kids").classList.toggle("hidden", which!=="kids");
+  if(which==="player") refreshPlaySelect();
+  if(which==="kids") kidsShowMenu();
+}
+$("tabMaker").addEventListener("click", ()=>showTab("maker"));
+$("tabPlayer").addEventListener("click", ()=>showTab("player"));
+$("tabKids").addEventListener("click", ()=>showTab("kids"));
+$("backToMaker").addEventListener("click", ()=>showTab("maker"));
+
+/* maker */
+let questions=[];
+let serverManifest=null;
+
+function updateManifestPreview(){
+  const file=safeFileName($("fileName").value);
+  $("fileName").value=file;
+  const id=file.replace(/\.json$/i,"").toLowerCase();
+  const name=($("title").value||"Мой тест").trim()||"Мой тест";
+  $("manifestLine").textContent=JSON.stringify({id,name,file:"tests/"+file},null,2);
+}
+function renderQuestions(){
+  $("qCount").textContent=questions.length;
+  updateManifestPreview();
+  const box=$("questions");
+  box.innerHTML="";
+  questions.forEach((q,qi)=>{
+    const div=document.createElement("div");
+    div.className="q";
+    div.innerHTML=`
+      <label>#${qi+1}</label>
+      <textarea placeholder="..." data-q="${q.id}">${escapeHtml(q.text)}</textarea>
+      <div class="tiny muted">…</div>
+      <div id="opts_${q.id}"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn secondary" data-addopt="${q.id}">➕</button>
+        <button class="btn danger" data-delq="${q.id}">🗑</button>
+      </div>
+    `;
+    box.appendChild(div);
+    const opts=div.querySelector(`#opts_${CSS.escape(q.id)}`);
+    q.options.forEach((o,oi)=>{
+      const row=document.createElement("div");
+      row.className="opt";
+      row.innerHTML=`
+        <input type="radio" name="correct_${q.id}" ${o.correct?"checked":""} data-corr="${q.id}" data-idx="${oi}">
+        <input type="text" value="${escapeAttr(o.text)}" placeholder="..." data-opt="${q.id}" data-idx="${oi}">
+      `;
+      opts.appendChild(row);
+    });
+  });
+
+  box.querySelectorAll("textarea[data-q]").forEach(t=>{
+    t.addEventListener("input", e=>{ questions.find(q=>q.id===e.target.dataset.q).text=e.target.value; updateManifestPreview(); });
+  });
+  box.querySelectorAll("input[data-opt]").forEach(inp=>{
+    inp.addEventListener("input", e=>{ questions.find(q=>q.id===e.target.dataset.opt).options[Number(e.target.dataset.idx)].text=e.target.value; });
+  });
+  box.querySelectorAll("input[data-corr]").forEach(r=>{
+    r.addEventListener("change", e=>{
+      const q=questions.find(q=>q.id===e.target.dataset.corr);
+      q.options.forEach((o,i)=>o.correct=i===Number(e.target.dataset.idx));
+      renderQuestions();
+    });
+  });
+  box.querySelectorAll("button[data-addopt]").forEach(b=> b.addEventListener("click", e=>{
+    const q=questions.find(q=>q.id===e.target.dataset.addopt);
+    q.options.push({text:"",correct:false});
+    renderQuestions();
+  }));
+  box.querySelectorAll("button[data-delq]").forEach(b=> b.addEventListener("click", e=>{
+    questions=questions.filter(q=>q.id!==e.target.dataset.delq);
+    if(!questions.length) addQuestion(); else renderQuestions();
+  }));
+}
+function addQuestion(){
+  questions.push({id:uid(),text:"",options:[{text:"",correct:true},{text:"",correct:false},{text:"",correct:false}]});
+  renderQuestions();
+}
+function buildJSON(){
+  const title=($("title").value||"Мой тест").trim();
+  const passScore=Number($("passScore").value||0);
+  const qs=questions.map(q=>({
+    text:(q.text||"").trim(),
+    options:q.options.map(o=>({text:(o.text||"").trim(),score:o.correct?1:0}))
+  })).filter(q=>q.text && q.options.length>=2 && q.options.every(o=>o.text));
+  return {title,shuffleQuestions:true,shuffleOptions:true,passScore,questions:qs};
+}
+function downloadJSON(){
+  const file=safeFileName($("fileName").value);
+  const data=buildJSON();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=file;
+  a.click();
+}
+function saveDraft(){
+  localStorage.setItem("maker_draft_v1", JSON.stringify({title:$("title").value,passScore:$("passScore").value,fileName:$("fileName").value,questions}));
+  alert("✅");
+}
+function loadDraft(){
+  const raw=localStorage.getItem("maker_draft_v1");
+  if(!raw){ alert("😅"); return; }
+  const d=JSON.parse(raw);
+  $("title").value=d.title||"";
+  $("passScore").value=d.passScore||0;
+  $("fileName").value=d.fileName||"my_test.json";
+  questions=Array.isArray(d.questions)?d.questions:[];
+  if(!questions.length) addQuestion(); else renderQuestions();
+  alert("✅");
+}
+function clearAll(){ if(!confirm("🗑?")) return; questions=[]; addQuestion(); }
+
+function refreshMyTestsUI(){
+  const my=loadMyTests();
+  const sel=$("myTestsSelect");
+  sel.innerHTML="";
+  if(!my.length){
+    const opt=document.createElement("option"); opt.textContent="(пусто)"; opt.value=""; sel.appendChild(opt);
+  }else{
+    my.forEach(t=>{ const opt=document.createElement("option"); opt.value=t.id; opt.textContent="⭐ "+t.name; sel.appendChild(opt); });
+  }
+  $("myCount").textContent="⭐ "+my.length;
+  refreshPlaySelect();
+}
+function saveToMyTests(){
+  const data=buildJSON();
+  if(!data.questions.length){ alert("1 вопрос 😅"); return; }
+  const name=(data.title||"Мой тест").trim()||"Мой тест";
+  const my=loadMyTests();
+  my.unshift({id:uid(),name,data,createdAt:Date.now()});
+  saveMyTests(my);
+  refreshMyTestsUI();
+  alert("⭐✅");
+}
+function deleteSelectedMy(){
+  const id=$("myTestsSelect").value;
+  if(!id) return;
+  if(!confirm("🗑?")) return;
+  saveMyTests(loadMyTests().filter(t=>t.id!==id));
+  refreshMyTestsUI();
+}
+
+async function loadServerManifest(){
+  $("serverStatus").textContent="…";
+  const sel=$("serverSelect"); sel.disabled=true; sel.innerHTML="<option>…</option>";
+  try{
+    const res=await fetch("manifest.json",{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    if(!data?.tests?.length) throw new Error("empty");
+    serverManifest=data;
+    sel.innerHTML="";
+    data.tests.forEach((t,i)=>{ const opt=document.createElement("option"); opt.value=String(i); opt.textContent="🌐 "+(t.name||t.id||("Тест "+(i+1))); sel.appendChild(opt); });
+    sel.disabled=false;
+    $("serverStatus").textContent="🌐 "+data.tests.length;
+    refreshPlaySelect();
+  }catch(e){
+    $("serverStatus").textContent="manifest ❌";
+    sel.innerHTML="<option>❌</option>";
+  }
+}
+
+/* player */
+let playSource=[];
+let testData=null, playQuestions=[], pIdx=0, answersScore=[];
+
+function refreshPlaySelect(){
+  const playSel=$("playSelect");
+  playSel.innerHTML="";
+  playSource=[];
+  loadMyTests().forEach(t=> playSource.push({type:"my", id:t.id, name:"⭐ "+t.name}));
+  if(serverManifest?.tests?.length) serverManifest.tests.forEach((t,i)=> playSource.push({type:"server", index:i, name:"🌐 "+(t.name||t.id||("Тест "+(i+1)))}));
+  if(!playSource.length){
+    const opt=document.createElement("option"); opt.textContent="Нет 😅"; opt.value=""; playSel.appendChild(opt);
+    $("btnStart").disabled=true;
+    $("pickStatus").textContent="Сохрани ⭐";
+    return;
+  }
+  playSource.forEach((t,i)=>{ const opt=document.createElement("option"); opt.value=String(i); opt.textContent=t.name; playSel.appendChild(opt); });
+  $("btnStart").disabled=false;
+  $("pickStatus").textContent="✅";
+}
+function showPlayerScreen(which){
+  $("screenPick").classList.add("hidden");
+  $("screenTest").classList.add("hidden");
+  $("screenResult").classList.add("hidden");
+  which.classList.remove("hidden");
+}
+function validateTest(d){
+  if(!d||typeof d!=="object") throw new Error("bad json");
+  if(!Array.isArray(d.questions)||!d.questions.length) throw new Error("no questions");
+}
+function prepareQuestions(d){
+  const c=deepCopy(d);
+  let qs=c.questions;
+  if(c.shuffleQuestions) qs=shuffle(qs);
+  if(c.shuffleOptions) qs=qs.map(q=>({ ...q, options: shuffle(q.options) }));
+  return qs;
+}
+const computeScore=()=>answersScore.reduce((s,v)=>s+(typeof v==="number"?v:0),0);
+const computeMaxScore=()=>playQuestions.reduce((sum,q)=>sum+Math.max(...q.options.map(o=>o.score)),0);
+function renderPlayQuestion(){
+  const q=playQuestions[pIdx];
+  $("playTitle").textContent=testData?.title||"Тест";
+  $("progressBadge").textContent=`${pIdx+1}/${playQuestions.length}`;
+  $("scoreNow").textContent=computeScore();
+  $("questionText").textContent=q.text;
+  const answersEl=$("answers");
+  answersEl.innerHTML="";
+  const picked=answersScore[pIdx];
+  q.options.forEach((op,oi)=>{
+    const id=`p${pIdx}_o${oi}`;
+    const label=document.createElement("label");
+    label.className="answer";
+    label.htmlFor=id;
+    const input=document.createElement("input");
+    input.className="pick";
+    input.type="radio"; input.name=`p${pIdx}`; input.id=id;
+    input.checked=(picked===op.score);
+    input.addEventListener("change", ()=>{ answersScore[pIdx]=op.score; $("btnNext").disabled=false; $("scoreNow").textContent=computeScore(); });
+    const text=document.createElement("div"); text.textContent=op.text;
+    label.appendChild(input); label.appendChild(text);
+    answersEl.appendChild(label);
+  });
+  $("btnBack").disabled=(pIdx===0);
+  $("btnNext").textContent=(pIdx===playQuestions.length-1)?"✅":"→";
+  $("btnNext").disabled=(answersScore[pIdx]==null);
+}
+function renderPlayResult(){
+  const total=computeScore(), max=computeMaxScore();
+  $("finalScore").textContent=total;
+  $("maxScore").textContent=max;
+  $("resultTitle").textContent=testData?.title||"Тест";
+  const pass=(typeof testData?.passScore==="number")?testData.passScore:null;
+  $("passText").textContent=pass==null?"✅":(total>=pass?`✅ (${pass})`:`😅 (${pass})`);
+}
+async function startPlay(forceMyId=null){
+  try{
+    const i = forceMyId ? playSource.findIndex(x=>x.type==="my" && x.id===forceMyId) : Number($("playSelect").value);
+    if(i<0) throw new Error("no test");
+    const item=playSource[i];
+    if(item.type==="my"){
+      const found=loadMyTests().find(t=>t.id===item.id);
+      if(!found) throw new Error("no my");
+      testData=found.data;
+    }else{
+      const meta=serverManifest.tests[item.index];
+      const res=await fetch(meta.file,{cache:"no-store"});
+      if(!res.ok) throw new Error("http "+res.status);
+      testData=await res.json();
+    }
+    validateTest(testData);
+    playQuestions=prepareQuestions(testData);
+    pIdx=0; answersScore=Array(playQuestions.length).fill(null);
+    showPlayerScreen($("screenTest"));
+    renderPlayQuestion();
+  }catch(e){
+    alert("Ошибка 😅");
+    showPlayerScreen($("screenPick"));
+  }
+}
+function quitPlay(){ testData=null; playQuestions=[]; pIdx=0; answersScore=[]; showPlayerScreen($("screenPick")); }
+
+/* Kids (loaded from kids_games.json) */
+let KIDS=null;
+let kidsGame=null, kidsRound=0, kidsStars=0;
+
+function confetti(){
+  const box=$("confetti");
+  box.innerHTML="";
+  for(let i=0;i<22;i++){
+    const el=document.createElement("i");
+    el.style.left=(Math.random()*100)+"vw";
+    el.style.background=`hsl(${Math.random()*360}, 90%, 60%)`;
+    el.style.setProperty("--dx", (Math.random()*60-30)+"vw");
+    el.style.animationDelay=(Math.random()*120)+"ms";
+    el.style.animationDuration=(700+Math.random()*500)+"ms";
+    box.appendChild(el);
+  }
+  setTimeout(()=>box.innerHTML="", 1200);
+}
+
+function kidsShowMenu(){
+  $("kidsMenu").classList.remove("hidden");
+  $("kidsPlay").classList.add("hidden");
+}
+
+function kidsBuildTiles(){
+  const grid=$("kidsTiles");
+  grid.innerHTML="";
+  (KIDS?.games||[]).forEach(g=>{
+    const tile=document.createElement("div");
+    tile.className="tile";
+    tile.dataset.game=g.id;
+    tile.innerHTML = `<img src="${g.icon}" alt=""><div><div class="tileTitle">${g.name}</div><div class="tiny muted">▶️</div></div>`;
+    tile.addEventListener("click", ()=>kidsStart(g.id));
+    grid.appendChild(tile);
+  });
+}
+
+function kidsStart(id){
+  kidsGame = (KIDS.games||[]).find(g=>g.id===id);
+  if(!kidsGame) return;
+  kidsRound=0; kidsStars=0;
+  $("kidsStars").textContent=kidsStars;
+  $("kidsModeBadge").textContent = kidsGame.name;
+  $("kidsStatus").textContent = "🧸";
+  $("kidsMenu").classList.add("hidden");
+  $("kidsPlay").classList.remove("hidden");
+  kidsRender();
+}
+
+function kidsRender(){
+  const rounds = kidsGame.rounds || [];
+  const r = rounds[kidsRound];
+  $("kidsProgress").textContent = `${kidsRound+1}/${rounds.length}`;
+  const board=$("kidsBoard");
+  board.innerHTML="";
+
+  // prompt
+  if(r.type==="same"){
+    $("kidsPromptImg").src = r.sample;
+  } else {
+    $("kidsPromptImg").src = kidsGame.icon;
+  }
+
+  if(r.type==="count"){
+    const group=document.createElement("div");
+    group.style.width="100%";
+    group.style.textAlign="center";
+    group.style.margin="4px 0 10px";
+    group.style.display="flex";
+    group.style.justifyContent="center";
+    group.style.gap="10px";
+    for(let i=0;i<r.count;i++){
+      const img=document.createElement("img");
+      img.src=r.emoji;
+      img.alt="";
+      img.style.width="64px";
+      img.style.height="64px";
+      group.appendChild(img);
+    }
+    board.appendChild(group);
+
+    r.options.forEach((src,i)=>{
+      const btn=document.createElement("div");
+      btn.className="kidBtn";
+      btn.innerHTML=`<img src="${src}" alt="">`;
+      btn.onclick=()=>kidsPick(i, r.correct, btn);
+      board.appendChild(btn);
+    });
+    return;
+  }
+
+  // odd / same
+  (r.items||[]).forEach((src,i)=>{
+    const btn=document.createElement("div");
+    btn.className="kidBtn";
+    btn.innerHTML=`<img src="${src}" alt="">`;
+    btn.onclick=()=>kidsPick(i, r.correct, btn);
+    board.appendChild(btn);
+  });
+}
+
+function kidsPick(i, correct, btn){
+  const ok=i===correct;
+  btn.classList.add(ok?"good":"bad");
+  if(ok){ kidsStars++; $("kidsStars").textContent=kidsStars; confetti(); }
+  setTimeout(()=>{
+    const rounds = kidsGame.rounds || [];
+    kidsRound++;
+    if(kidsRound>=rounds.length){
+      $("kidsBoard").innerHTML = `
+        <div style="width:100%;text-align:center;font-size:54px;margin-top:6px;">${"⭐".repeat(Math.min(5, kidsStars||1))}</div>
+        <div style="width:100%;text-align:center;margin-top:8px;">
+          <button class="btn" id="kidsAgainBtn">🔁</button>
+          <button class="btn secondary" id="kidsMenuBtn">🏠</button>
+        </div>
+      `;
+      $("kidsPromptImg").src="assets/kids/star.svg";
+      document.getElementById("kidsAgainBtn").onclick=()=>kidsStart(kidsGame.id);
+      document.getElementById("kidsMenuBtn").onclick=kidsShowMenu;
+      return;
+    }
+    kidsRender();
+  }, ok?450:650);
+}
+
+/* wiring */
+$("addQ").addEventListener("click", addQuestion);
+$("saveDraft").addEventListener("click", saveDraft);
+$("loadDraft").addEventListener("click", loadDraft);
+$("clearAll").addEventListener("click", clearAll);
+$("downloadJson").addEventListener("click", downloadJSON);
+$("copyManifest").addEventListener("click", ()=>copyText($("manifestLine").textContent));
+$("copyJson").addEventListener("click", ()=>copyText(JSON.stringify(buildJSON(), null, 2)));
+$("saveToMyTests").addEventListener("click", saveToMyTests);
+$("importBtn").addEventListener("click", ()=>$("importFile").click());
+$("importFile").addEventListener("change", async (e)=>{
+  const f=e.target.files?.[0]; if(!f) return;
+  try{
+    const data=JSON.parse(await f.text());
+    $("title").value=data.title||"Импорт";
+    $("passScore").value=data.passScore ?? 0;
+    questions=(data.questions||[]).map(q=>({id:uid(),text:q.text||"",options:(q.options||[]).map(o=>({text:o.text||"",correct:(o.score||0)>0}))}));
+    if(!questions.length) addQuestion(); else renderQuestions();
+    alert("✅");
+  }catch{ alert("😅"); }
+  e.target.value="";
+});
+$("title").addEventListener("input", updateManifestPreview);
+$("fileName").addEventListener("input", updateManifestPreview);
+$("passScore").addEventListener("input", updateManifestPreview);
+
+$("playMy").addEventListener("click", ()=>{
+  const id=$("myTestsSelect").value;
+  if(!id) return;
+  showTab("player");
+  startPlay(id);
+});
+$("delMy").addEventListener("click", deleteSelectedMy);
+$("reloadServer").addEventListener("click", loadServerManifest);
+
+$("btnStart").addEventListener("click", ()=>startPlay());
+$("btnBack").addEventListener("click", ()=>{ if(pIdx===0) return; pIdx--; renderPlayQuestion(); });
+$("btnNext").addEventListener("click", ()=>{
+  if(answersScore[pIdx]==null) return;
+  if(pIdx===playQuestions.length-1){ showPlayerScreen($("screenResult")); renderPlayResult(); return; }
+  pIdx++; renderPlayQuestion();
+});
+$("btnQuit").addEventListener("click", ()=>{ if(confirm("⏹?")) quitPlay(); });
+$("btnAgain").addEventListener("click", ()=>startPlay());
+$("btnToPick").addEventListener("click", quitPlay);
+
+/* kids buttons */
+$("kidsHome").addEventListener("click", ()=>showTab("maker"));
+$("kidsBack").addEventListener("click", kidsShowMenu);
+$("kidsRestart").addEventListener("click", ()=>kidsStart(kidsGame?.id || (KIDS?.games?.[0]?.id)) );
+
+/* init */
+(async function init(){
+  addQuestion();
+  updateManifestPreview();
+  refreshMyTestsUI();
+  loadServerManifest();
+  refreshPlaySelect();
+
+  try{
+    const res = await fetch("kids_games.json", {cache:"no-store"});
+    KIDS = await res.json();
+    $("kidsStatus").textContent="✅";
+    kidsBuildTiles();
+  }catch(e){
+    $("kidsStatus").textContent="kids_games ❌";
+  }
+
+  showTab("maker");
+})();
+</script>
+</body>
+</html>
